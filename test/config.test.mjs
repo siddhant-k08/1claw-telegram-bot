@@ -29,7 +29,7 @@ test('accepts valid config', () => {
 });
 
 test('mask never reveals more than 4 characters', () => {
-  const key = 'AIzaSyD-0123456789abcdefghijklmnopqrstu';
+  const key = 'AIza' + 'x'.repeat(35); // obviously fake, same length as a real Gemini key
   const m = mask(key);
   assert.ok(!m.includes(key.slice(4, 10)));
   assert.equal(m, 'AIza****(39 chars)');
