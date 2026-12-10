@@ -1,0 +1,18 @@
+{
+  "name": "1claw-telegram-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot that keeps each user's Gemini API key in a 1Claw vault",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  }
+}
