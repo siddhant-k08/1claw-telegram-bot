@@ -40,7 +40,7 @@ When you stop the bot with `Ctrl+C`, it prints how many 1Claw calls it made:
 
 ## Quota
 
-The 1Claw free tier allows 100 API calls and 10 secrets per month. To stay inside that, the bot caches each user's key in memory for 5 minutes, only refreshes its token when needed, and never polls. With one secret taken by the bot token, the free tier fits 9 users.
+The 1Claw free tier allows 100 API calls a month and 10 secrets. To stay inside that, the bot caches each user's key in memory for 5 minutes, only refreshes its token when needed, and never polls. With one secret taken by the bot token, the free tier fits 9 users.
 
 ## Security
 
