@@ -1,3 +1,8 @@
 node_modules/
 .env
 .claude/settings.local.json
+
+# Local-only: 1Claw docs snapshot and planning notes
+llms-full.txt
+docs/
+.claude/
