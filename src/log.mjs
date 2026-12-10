@@ -51,11 +51,23 @@ export function userTag(id) {
   return `u-${createHmac('sha256', SALT).update(String(id)).digest('hex').slice(0, 8)}`;
 }
 
-/** Replace Telegram IDs in user secret paths and "user <id>" phrases. */
+/** Redact Telegram bot tokens, and replace Telegram IDs in user secret paths and "user <id>" phrases. */
 export function scrub(text) {
   return String(text)
+    .replace(/bot\d+:[A-Za-z0-9_-]{30,}/g, 'bot<redacted>')
+    .replace(/\b\d{6,}:[A-Za-z0-9_-]{30,}\b/g, '<redacted>')
     .replace(/users\/(\d+)\//g, (_, id) => `users/${userTag(id)}/`)
     .replace(/\buser (\d+)\b/g, (_, id) => `user ${userTag(id)}`);
+}
+
+/**
+ * One-line, scrubbed description of an error. Never prints stack traces or nested
+ * request URLs (grammY's HttpError wraps a fetch error whose URL holds the bot token).
+ */
+export function describeError(err) {
+  const base = err?.description || err?.message || String(err);
+  const code = err?.error?.code || err?.cause?.code || err?.code;
+  return scrub(code ? `${base} (${code})` : base);
 }
 
 const stamp = () => c.gray(new Date().toISOString().slice(11, 19));
