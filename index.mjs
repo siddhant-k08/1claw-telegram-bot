@@ -1,12 +1,12 @@
 // Entry point: node --env-file=.env index.mjs  (or: npm start)
 
-import { Bot, GrammyError } from 'grammy';
+import { Bot } from 'grammy';
 import { loadConfig, ConfigError } from './src/config.mjs';
 import { createOneClaw } from './src/oneclaw.mjs';
 import { askGemini } from './src/gemini.mjs';
 import { createRateLimiter } from './src/ratelimit.mjs';
 import { createKeyStore, createHandlers } from './src/handlers.mjs';
-import { banner, c, log, mask, maskId } from './src/log.mjs';
+import { banner, c, describeError, log, mask, maskId } from './src/log.mjs';
 
 const TELEGRAM_TOKEN_PATH = 'bot/telegram-token';
 
@@ -54,7 +54,7 @@ let telegramToken;
 try {
   telegramToken = await vault.getSecret(TELEGRAM_TOKEN_PATH);
 } catch (err) {
-  log.error(`could not read ${TELEGRAM_TOKEN_PATH} from 1Claw: ${err.message}`);
+  log.error(`could not read ${TELEGRAM_TOKEN_PATH} from 1Claw: ${describeError(err)}`);
   await shutdown(1);
 }
 if (!telegramToken) {
@@ -84,23 +84,35 @@ bot.command('removekey', handlers.removekey);
 bot.command('status', handlers.status);
 
 bot.catch((err) => {
-  const e = err.error;
-  log.error(`update ${err.ctx?.update?.update_id}: ${e instanceof GrammyError ? e.description : e?.message}`);
+  log.error(`update ${err.ctx?.update?.update_id}: ${describeError(err.error)}`);
 });
 
 process.once('SIGINT', () => shutdown(0, bot));
 process.once('SIGTERM', () => shutdown(0, bot));
 
-await bot.api.setMyCommands([
-  { command: 'setkey', description: 'Store your Gemini API key (message is deleted)' },
-  { command: 'ask', description: 'Ask Gemini a question' },
-  { command: 'status', description: 'Check whether a key is stored' },
-  { command: 'removekey', description: 'Delete your stored key' },
-]);
+// Last line of defense: never let Node print a raw stack trace (it can contain the bot token).
+for (const event of ['unhandledRejection', 'uncaughtException']) {
+  process.on(event, async (err) => {
+    log.error(`fatal: ${describeError(err)}`);
+    await shutdown(1, bot);
+  });
+}
+
+// The command menu is cosmetic: a failure here must not stop the bot.
+try {
+  await bot.api.setMyCommands([
+    { command: 'setkey', description: 'Store your Gemini API key (message is deleted)' },
+    { command: 'ask', description: 'Ask Gemini a question' },
+    { command: 'status', description: 'Check whether a key is stored' },
+    { command: 'removekey', description: 'Delete your stored key' },
+  ]);
+} catch (err) {
+  log.warn(`could not set the command menu: ${describeError(err)}`);
+}
 
 bot.start({
   onStart: (me) => log.ok(`bot @${me.username} is running. Press Ctrl+C to stop.`),
 }).catch(async (err) => {
-  log.error(`bot stopped: ${err.message}`);
+  log.error(`bot stopped: ${describeError(err)}. Check that this machine can reach api.telegram.org.`);
   await shutdown(1, bot);
 });
