@@ -1,4 +1,6 @@
-// Colored terminal output, banner, and secret masking. No dependencies.
+// Colored terminal output, banner, and secret/identifier masking. No dependencies.
+
+import { createHmac, randomBytes } from 'node:crypto';
 
 const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 const code = (n) => (s) => (useColor ? `\x1b[${n}m${s}\x1b[0m` : String(s));
@@ -34,11 +36,34 @@ export function mask(value) {
   return `${value.slice(0, 4)}****(${value.length} chars)`;
 }
 
+/** Mask a UUID-style identifier: keeps the first segment only. */
+export function maskId(id) {
+  const s = String(id ?? '');
+  return s.length > 8 ? `${s.slice(0, 8)}-****` : '****';
+}
+
+// Random per-process salt: tags correlate log lines within one run but cannot be
+// reversed to a Telegram ID (a plain hash of a 10-digit number is brute-forceable).
+const SALT = randomBytes(16);
+
+/** Pseudonymous tag for a Telegram user ID, e.g. u-3fa9c012. */
+export function userTag(id) {
+  return `u-${createHmac('sha256', SALT).update(String(id)).digest('hex').slice(0, 8)}`;
+}
+
+/** Replace Telegram IDs in user secret paths and "user <id>" phrases. */
+export function scrub(text) {
+  return String(text)
+    .replace(/users\/(\d+)\//g, (_, id) => `users/${userTag(id)}/`)
+    .replace(/\buser (\d+)\b/g, (_, id) => `user ${userTag(id)}`);
+}
+
 const stamp = () => c.gray(new Date().toISOString().slice(11, 19));
+const clean = (args) => args.map((a) => (typeof a === 'string' ? scrub(a) : a));
 
 export const log = {
-  info: (...a) => console.log(stamp(), c.cyan('info'), ...a),
-  ok: (...a) => console.log(stamp(), c.green(' ok '), ...a),
-  warn: (...a) => console.warn(stamp(), c.yellow('warn'), ...a),
-  error: (...a) => console.error(stamp(), c.red('err '), ...a),
+  info: (...a) => console.log(stamp(), c.cyan('info'), ...clean(a)),
+  ok: (...a) => console.log(stamp(), c.green(' ok '), ...clean(a)),
+  warn: (...a) => console.warn(stamp(), c.yellow('warn'), ...clean(a)),
+  error: (...a) => console.error(stamp(), c.red('err '), ...clean(a)),
 };
