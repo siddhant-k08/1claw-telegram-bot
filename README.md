@@ -2,7 +2,7 @@
 
 A Telegram bot that answers questions with Google Gemini, using **each user's own Gemini API key**. Keys are never stored on the bot server or in a database: they live in a [1Claw](https://1claw.co) vault at `users/<telegram_id>/gemini`. Even the Telegram bot token is read from the vault at startup.
 
-[SCREENSHOT: terminal banner with red "1" and white "Claw" after `npm start`]
+![Bot startup: 1Claw banner, masked agent and vault IDs, Telegram token loaded from the vault](assets/startup.png)
 
 ## Commands
 
@@ -13,7 +13,7 @@ A Telegram bot that answers questions with Google Gemini, using **each user's ow
 | `/removekey` | Deletes your secret from the vault. |
 | `/status` | Says whether a key is stored. Never shows the key. |
 
-[SCREENSHOT: Telegram chat showing /setkey (message gone), /status and /ask]
+![Telegram chat: /start lists the commands](assets/telegram-chat.png)
 
 ## Requirements
 
@@ -43,8 +43,6 @@ Talk to @BotFather, run `/newbot`, and copy the token. Do not put it in `.env`.
    `write` does not include delete in 1Claw, so `delete` must be granted explicitly. There is no separate `list` permission: `read` also covers listing metadata, which `/status` uses.
 5. **Recommended hardening:** on the agent's Token Scoping card, bind it to this one vault only.
 
-[SCREENSHOT: 1Claw dashboard showing the agent policies]
-
 ### 3. Configure and run
 
 ```bash
@@ -62,7 +60,7 @@ Stop with `Ctrl+C`. The bot prints how many 1Claw requests it made during the ru
   1Claw requests this run: 6  (auth=1 get=2 put=1 list=1 delete=1)  |  month-to-date per API: 23
 ```
 
-[SCREENSHOT: shutdown output with the 1Claw request counter]
+![Shutdown: 1Claw request counter for the run and month to date](assets/shutdown-counter.png)
 
 ## Quota budget
 
@@ -167,10 +165,10 @@ Compared with keeping keys in a local database, a server breach is still serious
 npm test
 ```
 
-38 tests with Node's built-in runner, no network: 1Claw client (JWT caching, refresh, 401 handling, error masking), Gemini (JSON mode, retry on 500/503 only), handlers (delete-first `/setkey`, cache, `/status` privacy, per-user rate limits), config fail-fast, ID masking in logs.
+40 tests with Node's built-in runner, no network: 1Claw client (JWT caching, refresh, 401 handling, error masking), Gemini (JSON mode, retry on 500/503 only), handlers (delete-first `/setkey`, cache, `/status` privacy, per-user rate limits), config fail-fast, ID masking and bot token redaction in logs.
 
 ## Notes
 
 - The Gemini model name `gemini-3.1-flash-lite` is taken from the project brief. If Google renames it, change `GEMINI_MODEL` in `src/gemini.mjs`.
 - Gemini key validation expects the AI Studio format (`AIza` + 35 characters).
-- `docs/llms-full.txt` is the 1Claw documentation snapshot this code was written against.
+- Every 1Claw call follows the official docs at [docs.1claw.co](https://docs.1claw.co) ([full text](https://docs.1claw.co/llms-full.txt)).
