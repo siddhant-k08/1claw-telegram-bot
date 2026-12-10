@@ -6,7 +6,7 @@ import { createOneClaw } from './src/oneclaw.mjs';
 import { askGemini } from './src/gemini.mjs';
 import { createRateLimiter } from './src/ratelimit.mjs';
 import { createKeyStore, createHandlers } from './src/handlers.mjs';
-import { banner, c, log, mask } from './src/log.mjs';
+import { banner, c, log, mask, maskId } from './src/log.mjs';
 
 const TELEGRAM_TOKEN_PATH = 'bot/telegram-token';
 
@@ -23,7 +23,7 @@ try {
   throw err;
 }
 
-log.info(`agent ${c.bold(config.agentId)}  vault ${c.bold(config.vaultId)}  key ${mask(config.apiKey)}`);
+log.info(`agent ${c.bold(maskId(config.agentId))}  vault ${c.bold(maskId(config.vaultId))}  key ${mask(config.apiKey)}`);
 
 const vault = createOneClaw(config);
 
