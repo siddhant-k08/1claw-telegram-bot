@@ -126,7 +126,7 @@ The REST API is used directly instead of `@1claw/sdk` so every request can be co
 | 1Claw agent key | `.env` on the bot server | The one secret on disk; scoped by policy |
 | Keys in transit | Telegram chat | `/setkey` message deleted immediately; refused in groups |
 
-The bot never logs, echoes, or writes keys to disk. Error messages are checked in tests to never contain keys.
+The bot never logs, echoes, or writes keys to disk. Error messages are checked in tests to never contain keys. Logs show only the first segment of the agent and vault IDs, and Telegram user IDs appear as per-run pseudonyms (`u-3abec022`, an HMAC with a random salt generated at startup), so terminal output and screenshots are safe to share.
 
 ### What happens if the bot server is breached
 
@@ -167,7 +167,7 @@ Compared with keeping keys in a local database, a server breach is still serious
 npm test
 ```
 
-34 tests with Node's built-in runner, no network: 1Claw client (JWT caching, refresh, 401 handling, error masking), Gemini (JSON mode, retry on 500/503 only), handlers (delete-first `/setkey`, cache, `/status` privacy, per-user rate limits), config fail-fast.
+38 tests with Node's built-in runner, no network: 1Claw client (JWT caching, refresh, 401 handling, error masking), Gemini (JSON mode, retry on 500/503 only), handlers (delete-first `/setkey`, cache, `/status` privacy, per-user rate limits), config fail-fast, ID masking in logs.
 
 ## Notes
 
