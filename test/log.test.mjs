@@ -12,9 +12,9 @@ test('maskId keeps only the first UUID segment', () => {
 test('userTag is stable within a run and does not contain the id', () => {
   const tag = userTag(1234567890);
   assert.equal(tag, userTag('1234567890'));
-  assert.notEqual(tag, userTag(1234567890));
+  assert.notEqual(tag, userTag(987654321));
   assert.match(tag, /^u-[0-9a-f]{8}$/);
-  assert.ok(!tag.includes('6459'));
+  assert.ok(!tag.includes('1234'));
 });
 
 test('scrub replaces telegram ids in user secret paths and "user <id>" text', () => {
